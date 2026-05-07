@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nursing Cheat Sheet">
+<title>Nursing Cheat Sheet — RPN + General</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0f1a;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+#header{background:#0f0f1a;padding:14px 16px 6px;flex-shrink:0}
+#header h1{font-size:17px;font-weight:700;color:#fff;letter-spacing:0.2px}
+#header p{font-size:11px;color:rgba(255,255,255,0.45);margin-top:2px}
+
+/* Mode switcher */
+#modeswitcher{display:flex;gap:0;padding:10px 16px 6px;flex-shrink:0}
+.modeBtn{flex:1;padding:8px;font-size:13px;font-weight:600;border:1.5px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.5);background:transparent;cursor:pointer;transition:all 0.2s}
+.modeBtn:first-child{border-radius:10px 0 0 10px}
+.modeBtn:last-child{border-radius:0 10px 10px 0}
+.modeBtn.active{background:white;color:#0f0f1a;border-color:white}
+
+/* Category tabs */
+#tabbar{display:flex;gap:5px;padding:6px 14px;overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+#tabbar::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;border:1.5px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.55);background:transparent;cursor:pointer;white-space:nowrap}
+.tab.active{background:white;color:#0f0f1a;border-color:white}
+
+/* Search */
+#searchbar{padding:6px 14px;flex-shrink:0}
+#search{width:100%;padding:8px 12px;border-radius:10px;border:none;font-size:14px;background:rgba(255,255,255,0.1);color:white}
+#search::placeholder{color:rgba(255,255,255,0.35)}
+#search:focus{outline:none;background:rgba(255,255,255,0.15)}
+
+/* Slide area */
+#slidearea{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+#counter{text-align:center;font-size:11px;color:rgba(255,255,255,0.35);padding:5px 0 3px;flex-shrink:0}
+#sliderWrap{flex:1;overflow:hidden;position:relative;min-height:0}
+#slider{display:flex;height:100%;transition:transform 0.3s cubic-bezier(.4,0,.2,1);will-change:transform}
+
+.card{min-width:100%;padding:0 14px 6px;display:flex;flex-direction:column;justify-content:center}
+.card-inner{background:white;border-radius:20px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:10px;height:100%;overflow-y:auto}
+
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 10px;border-radius:12px;text-transform:uppercase;letter-spacing:0.6px;align-self:flex-start}
+.term{font-size:21px;font-weight:800;color:#111;line-height:1.2}
+.meaning{font-size:13.5px;color:#444;line-height:1.55}
+.example{font-size:12px;color:#777;font-style:italic;border-top:1px solid #f0f0f0;padding-top:9px;line-height:1.45}
+.mnemonic{font-size:13px;color:#333;background:#fafafa;border-radius:10px;padding:10px 12px;line-height:1.5;border-left:3px solid #aaa}
+.mnemonic b{font-size:10px;display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* Nav */
+#navrow{display:flex;justify-content:space-between;align-items:center;padding:6px 14px 10px;flex-shrink:0}
+.navbtn{background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.2);border-radius:12px;padding:9px 20px;font-size:14px;font-weight:600;color:white;cursor:pointer}
+.navbtn:active{background:rgba(255,255,255,0.2)}
+.navbtn:disabled{opacity:0.25}
+#prog{font-size:12px;color:rgba(255,255,255,0.5)}
+
+#empty{display:none;text-align:center;padding:60px 20px;color:rgba(255,255,255,0.4);font-size:15px;flex:1}
+
+/* badge colour schemes */
+/* PSYCH */
+.b-symptom{background:#EEEDFE;color:#3C3489}.accent-symptom{border-color:#7F77DD}
+.b-mse{background:#FAEEDA;color:#633806}.accent-mse{border-color:#BA7517}
+.b-dx{background:#FAECE7;color:#712B13}.accent-dx{border-color:#D85A30}
+.b-pharma{background:#E1F5EE;color:#085041}.accent-pharma{border-color:#1D9E75}
+.b-tx{background:#E6F1FB;color:#0C447C}.accent-tx{border-color:#378ADD}
+/* GENERAL */
+.b-prefix{background:#F3E8FF;color:#5B21B6}.accent-prefix{border-color:#8B5CF6}
+.b-suffix{background:#ECFDF5;color:#065F46}.accent-suffix{border-color:#10B981}
+.b-root{background:#FEF3C7;color:#92400E}.accent-root{border-color:#F59E0B}
+.b-vitals{background:#FEE2E2;color:#991B1B}.accent-vitals{border-color:#EF4444}
+.b-anatomy{background:#E0F2FE;color:#0C4A6E}.accent-anatomy{border-color:#0EA5E9}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <h1>Nursing Cheat Sheet</h1>
+  <p>Stenberg RPN — swipe left/right to navigate</p>
+</div>
+
+<div id="modeswitcher">
+  <button class="modeBtn active" onclick="setMode('psych',this)">Psychiatric Nursing</button>
+  <button class="modeBtn" onclick="setMode('general',this)">General Medical</button>
+</div>
+
+<div id="tabbar"></div>
+<div id="searchbar"><input id="search" type="search" placeholder="Search..." oninput="onSearch(this.value)"></div>
+
+<div id="slidearea">
+  <div id="counter"></div>
+  <div id="sliderWrap"><div id="slider"></div></div>
+  <div id="empty">No terms match your search.</div>
+  <div id="navrow">
+    <button class="navbtn" id="prevBtn" onclick="go(-1)">&#8592;</button>
+    <span id="prog"></span>
+    <button class="navbtn" id="nextBtn" onclick="go(1)">&#8594;</button>
+  </div>
+</div>
+
+<script>
+const PSYCH = {
+  cats: {
+    symptoms:{label:"Symptoms",badge:"b-symptom",accent:"accent-symptom"},
+    mse:{label:"MSE",badge:"b-mse",accent:"accent-mse"},
+    dx:{label:"Diagnoses",badge:"b-dx",accent:"accent-dx"},
+    pharma:{label:"Pharmacology",badge:"b-pharma",accent:"accent-pharma"},
+    tx:{label:"Therapeutic",badge:"b-tx",accent:"accent-tx"},
+  },
+  data:[
+    {cat:"symptoms",term:"Anhedonia",meaning:"Inability to feel pleasure in normally enjoyable activities",example:"Client reports nothing feels enjoyable anymore",mnemonic:"AN (without) + HEDONE (Greek: pleasure). No hedonia = no fun."},
+    {cat:"symptoms",term:"Avolition",meaning:"Lack of motivation to initiate or complete goal-directed activity",example:"Cannot start tasks, poor hygiene, stays in bed",mnemonic:"A (without) + VOLITION (will). No will to do anything."},
+    {cat:"symptoms",term:"Alogia",meaning:"Poverty of speech — brief, empty replies",example:"Responds with one-word answers only",mnemonic:"A (without) + LOGOS (words). Nothing to say."},
+    {cat:"symptoms",term:"Affect",meaning:"Outward expression of emotion observed by the nurse",example:"Flat, blunted, labile, or congruent affect",mnemonic:"Affect = what you SEE. Mood = what they SAY."},
+    {cat:"symptoms",term:"Flat affect",meaning:"Minimal or absent emotional expression",example:"Monotone voice, no facial expression",mnemonic:"Flat like a pancake — no peaks or valleys at all."},
+    {cat:"symptoms",term:"Labile affect",meaning:"Rapidly shifting emotional expression",example:"Laughing then crying within minutes",mnemonic:"LABILE = unstable. Swings wildly like a pendulum."},
+    {cat:"symptoms",term:"Blunted affect",meaning:"Reduced intensity of emotional expression",example:"Slight emotional response even when expected",mnemonic:"Blunted = dulled like a blunt knife. Not flat, just muted."},
+    {cat:"symptoms",term:"Pressured speech",meaning:"Rapid, driven speech that is difficult to interrupt",example:"Client talks nonstop, very hard to redirect",mnemonic:"Pressure cooker speech — it all bursts out and won't stop."},
+    {cat:"symptoms",term:"Flight of ideas",meaning:"Rapid sequence of loosely connected thoughts",example:"Topic jumps every few seconds",mnemonic:"Ideas take FLIGHT — flying off in random directions."},
+    {cat:"symptoms",term:"Loose associations",meaning:"Disconnected, illogical flow between ideas",example:"Speech lacks logical connection between topics",mnemonic:"LOOSE = nothing holding the ideas together."},
+    {cat:"symptoms",term:"Tangentiality",meaning:"Drifts off topic and never returns to the point",example:"Asked about sleep, ends up talking about childhood",mnemonic:"Tangent in math = line that goes off and never comes back."},
+    {cat:"symptoms",term:"Circumstantiality",meaning:"Eventually reaches the point but takes excessive detours",example:"Long-winded but eventually answers the question",mnemonic:"Going around all CIRCUMSTANCES before the answer."},
+    {cat:"symptoms",term:"Hallucination",meaning:"Perception without external stimulus",example:"Hearing voices when no one is there",mnemonic:"Empty HALL with no one there, but you still hear something."},
+    {cat:"symptoms",term:"Delusion",meaning:"Fixed false belief not amenable to reason",example:"Believes government is monitoring their every move",mnemonic:"DE-LUSION = complete illusion. Cannot be reasoned away."},
+    {cat:"symptoms",term:"Ideas of reference",meaning:"Belief that unrelated events are personally directed at them",example:"TV anchor is sending them personal messages",mnemonic:"They REFER everything back to themselves."},
+    {cat:"symptoms",term:"Grandiosity",meaning:"Inflated sense of self-importance or special powers",example:"Believes they have a mission to save the world",mnemonic:"GRAND = big. They think they're the biggest deal around."},
+    {cat:"symptoms",term:"Psychomotor agitation",meaning:"Excessive, purposeless movement linked to mental tension",example:"Pacing, hand-wringing, unable to sit still",mnemonic:"Psycho (mind) + motor (movement). Mind driving the body wild."},
+    {cat:"symptoms",term:"Psychomotor retardation",meaning:"Slowed physical movements and thinking",example:"Slow speech, slow gait, long pauses before responding",mnemonic:"Retardation = slowed. Everything in slow motion."},
+    {cat:"symptoms",term:"Suicidal ideation (SI)",meaning:"Thoughts of ending one's own life",example:"Passive SI: 'I wish I were dead'. Active SI: plan + intent",mnemonic:"Always assess PLAN, MEANS, INTENT, TIMELINE for active SI."},
+    {cat:"symptoms",term:"Negative symptoms (4 As)",meaning:"Loss of normal function in schizophrenia",example:"Flat Affect, Alogia, Avolition, Anhedonia",mnemonic:"The 4 As: Affect (flat), Alogia, Avolition, Anhedonia."},
+    {cat:"mse",term:"Mental status exam (MSE)",meaning:"Structured assessment of client's current mental functioning",example:"Done at every psychiatric assessment encounter",mnemonic:"ATOMICS: Appearance, Talk, Orientation, Mood, Insight, Cognition, Suicidality."},
+    {cat:"mse",term:"Orientation x3",meaning:"Oriented to person, place, and time",example:"Client knows their name, where they are, today's date",mnemonic:"3 Ps: Person, Place, Period (time)."},
+    {cat:"mse",term:"Orientation x4",meaning:"Adds situation — why they are here",example:"'I'm in hospital because I'm not feeling safe'",mnemonic:"4th P = Purpose (situation). Why are they here?"},
+    {cat:"mse",term:"Insight",meaning:"Client's awareness that they have a mental illness",example:"Poor: denies illness. Good: acknowledges symptoms.",mnemonic:"IN-SIGHT = can they see what's happening inside themselves?"},
+    {cat:"mse",term:"Judgment",meaning:"Ability to make sound decisions",example:"'What would you do if you smelled smoke in a theatre?'",mnemonic:"JUDGE-ment = can they judge a situation correctly?"},
+    {cat:"mse",term:"Abstract thinking",meaning:"Ability to interpret figurative language",example:"'A rolling stone gathers no moss' — explain it figuratively",mnemonic:"Abstract = beyond the literal. Concrete thinkers interpret literally."},
+    {cat:"mse",term:"Thought content",meaning:"What the person is thinking about",example:"Delusions, obsessions, SI, HI, phobias",mnemonic:"CONTENT = the actual stuff inside the thought bubble."},
+    {cat:"mse",term:"Thought process",meaning:"How thoughts are organized and connected",example:"Logical, tangential, circumstantial, flight of ideas",mnemonic:"PROCESS = the road the thoughts travel on."},
+    {cat:"mse",term:"Perception",meaning:"How the person experiences sensory input",example:"Hallucinations — auditory, visual, tactile, olfactory",mnemonic:"PERCEPTION = what the senses report. Can be wrong in psych."},
+    {cat:"mse",term:"Mood vs affect",meaning:"Mood = subjective (what they say). Affect = objective (what you see).",example:"Mood: 'I feel hopeless.' Affect: tearful, downcast.",mnemonic:"Mood = they MENTION it. Affect = you OBSERVE it."},
+    {cat:"mse",term:"Appearance",meaning:"Grooming, hygiene, dress, posture, eye contact",example:"Dishevelled, malodorous, poor eye contact noted",mnemonic:"First thing you observe. Clues to self-care and functioning."},
+    {cat:"mse",term:"Behaviour",meaning:"Observed actions during the interview",example:"Cooperative, agitated, guarded, restless",mnemonic:"B = what you watch them DO during the assessment."},
+    {cat:"mse",term:"Cognitive functioning",meaning:"Memory, attention, concentration, abstract thinking",example:"Serial 7s, recall 3 objects, proverb interpretation",mnemonic:"MACAT: Memory, Attention, Concentration, Abstract, Thought."},
+    {cat:"dx",term:"Schizophrenia",meaning:"Psychotic disorder — positive and negative symptoms 6+ months",example:"Hallucinations, delusions, flat affect, avolition",mnemonic:"SCHIZO = split from reality. Positive = added. Negative = lost."},
+    {cat:"dx",term:"Positive symptoms",meaning:"Symptoms added to normal behaviour — something extra present",example:"Hallucinations, delusions, disorganized speech",mnemonic:"POSITIVE = something extra that shouldn't be there."},
+    {cat:"dx",term:"Negative symptoms",meaning:"Symptoms reflecting loss of normal function",example:"Flat affect, alogia, avolition, anhedonia",mnemonic:"NEGATIVE = something taken away. The 4 As."},
+    {cat:"dx",term:"Bipolar I",meaning:"At least one manic episode; depression common but not required",example:"Manic episode with psychosis requiring hospitalization",mnemonic:"Bipolar I = ONE manic episode required. The '1' = the mania."},
+    {cat:"dx",term:"Bipolar II",meaning:"Hypomania + major depressive episodes; no full mania",example:"Functional during hypomania, crashes hard in depression",mnemonic:"Bipolar II = two poles but mania is smaller (hypo = below)."},
+    {cat:"dx",term:"Hypomania",meaning:"Elevated mood/energy lasting 4+ days, not impairing function",example:"Increased productivity, less sleep, elevated mood",mnemonic:"HYPO = below full mania. High but not hospitalization-level."},
+    {cat:"dx",term:"MDD",meaning:"5+ depressive symptoms for 2+ weeks incl. depressed mood or anhedonia",example:"Sad mood, sleep changes, weight changes, SI",mnemonic:"SIG E CAPS: Sleep, Interest, Guilt, Energy, Concentration, Appetite, Psychomotor, SI."},
+    {cat:"dx",term:"PTSD",meaning:"Re-experiencing, avoidance, hyperarousal, negative cognition after trauma",example:"Flashbacks, nightmares, hypervigilance",mnemonic:"RAN: Re-experiencing, Avoidance, Negative mood, hyperArousal."},
+    {cat:"dx",term:"BPD",meaning:"Unstable identity, relationships, affect, and impulsivity",example:"Fear of abandonment, self-harm, splitting",mnemonic:"BPD = instability in 3 Bs: Behaviour, Being (identity), Bonds."},
+    {cat:"dx",term:"Splitting",meaning:"Seeing people as all good or all bad — no grey zone",example:"Staff member is 'amazing' today, 'evil' tomorrow",mnemonic:"SPLIT = cut right in half. No middle ground at all."},
+    {cat:"dx",term:"GAD",meaning:"Excessive, uncontrollable worry about multiple areas for 6+ months",example:"Worries about health, work, and family constantly",mnemonic:"GAD = Generalized = everywhere. Not one trigger, everything."},
+    {cat:"dx",term:"OCD",meaning:"Obsessions (intrusive thoughts) + compulsions (rituals) to reduce anxiety",example:"Washing hands 50 times, checking locks repeatedly",mnemonic:"O = obsession (thought). C = compulsion (action). O drives C."},
+    {cat:"dx",term:"Substance use disorder",meaning:"Pattern of use causing significant impairment or distress",example:"Tolerance, withdrawal, continued use despite consequences",mnemonic:"3 Cs: Craving, loss of Control, Continued use despite Consequences."},
+    {cat:"dx",term:"Delirium",meaning:"Acute, fluctuating confusion — always a medical emergency",example:"Sudden onset confusion in elderly post-surgery",mnemonic:"DIAL UP sudden onset. Acute + fluctuating + reversible."},
+    {cat:"dx",term:"Delirium vs dementia",meaning:"Delirium = acute, fluctuating, reversible. Dementia = chronic, gradual.",example:"Delirium can sit on top of existing dementia",mnemonic:"Delirium = DIAL UP sudden. Dementia = SLOW fade over years."},
+    {cat:"pharma",term:"Typical antipsychotics",meaning:"1st gen — block D2 dopamine receptors. Higher EPS risk.",example:"Haloperidol (Haldol), chlorpromazine",mnemonic:"OLD school. HIGH EPS. Old Haldol = high risk of stiffness."},
+    {cat:"pharma",term:"Atypical antipsychotics",meaning:"2nd gen — block D2 + serotonin. Lower EPS, higher metabolic risk.",example:"Quetiapine (Seroquel), olanzapine (Zyprexa), risperidone",mnemonic:"NEW school. Lower EPS but WEIGHT GAIN. Watch metabolic syndrome."},
+    {cat:"pharma",term:"EPS",meaning:"Extrapyramidal symptoms — movement side effects from antipsychotics",example:"Akathisia, dystonia, pseudoparkinsonism, tardive dyskinesia",mnemonic:"EPS = Extra Problems with the motor System."},
+    {cat:"pharma",term:"Akathisia",meaning:"Subjective restlessness, inability to sit still — distressing EPS",example:"Client pacing, unable to stop moving, very uncomfortable",mnemonic:"A-KATHISIA = unable to sit (Greek). Can't stay still."},
+    {cat:"pharma",term:"Tardive dyskinesia (TD)",meaning:"Late-onset involuntary repetitive movements — can be irreversible",example:"Lip smacking, tongue protrusion, grimacing",mnemonic:"TARDIVE = late (tardy). DYSKINESIA = abnormal movement."},
+    {cat:"pharma",term:"NMS",meaning:"Neuroleptic malignant syndrome — life-threatening antipsychotic reaction",example:"STOP medication immediately. Medical emergency. Call code.",mnemonic:"FALTER: Fever, Altered consciousness, Leaden rigidity, Tachycardia, Elevated CK, Rigidity."},
+    {cat:"pharma",term:"SSRIs",meaning:"Selective serotonin reuptake inhibitors — first-line for depression/anxiety",example:"Sertraline (Zoloft), fluoxetine (Prozac), escitalopram (Lexapro)",mnemonic:"Takes 2–4 weeks to work. Serotonin Slowly Rises Incrementally."},
+    {cat:"pharma",term:"SNRIs",meaning:"Serotonin-norepinephrine reuptake inhibitors — depression, pain, anxiety",example:"Venlafaxine (Effexor), duloxetine (Cymbalta)",mnemonic:"SNRIs = Serotonin AND Norepinephrine. Double action."},
+    {cat:"pharma",term:"MAOIs",meaning:"Monoamine oxidase inhibitors — older antidepressants, tyramine restrictions",example:"Phenelzine. Avoid aged cheese, wine, cured meats.",mnemonic:"MAOIs MAY CAUSE crisis with tyramine. Dangerous diet interaction."},
+    {cat:"pharma",term:"Mood stabilizers",meaning:"Prevent manic and depressive episodes in bipolar disorder",example:"Lithium, valproate (Epival), lamotrigine (Lamictal)",mnemonic:"LIVER check: Lithium = kidneys/thyroid. Valproate = liver. Lamotrigine = rash."},
+    {cat:"pharma",term:"Lithium toxicity",meaning:"Narrow therapeutic index — toxicity occurs near therapeutic levels",example:"Tremor, nausea, ataxia, confusion, seizure, arrhythmia",mnemonic:"TREMOR is first sign. Range: 0.6–1.2 mEq/L. >1.5 = toxic."},
+    {cat:"pharma",term:"Benzodiazepines",meaning:"CNS depressants — short-term anxiety and agitation management",example:"Lorazepam (Ativan), diazepam (Valium), clonazepam (Rivotril)",mnemonic:"-AZEPAM or -AZOLAM ending. High dependence risk. Not long-term."},
+    {cat:"pharma",term:"Serotonin syndrome",meaning:"Excess serotonin — agitation, hyperthermia, tremor, diarrhea, clonus",example:"Combining SSRIs + MAOIs = dangerous",mnemonic:"Too much serotonin = system overdrive. Hot, shaky, hyperactive."},
+    {cat:"pharma",term:"Anticholinergic effects",meaning:"Side effects from blocking acetylcholine — common with many psych meds",example:"Dry mouth, blurred vision, constipation, urinary retention",mnemonic:"Can't see, can't spit, can't pee, can't poo — 4 Cs."},
+    {cat:"pharma",term:"Therapeutic window",meaning:"Range between minimum effective dose and toxic dose",example:"Lithium 0.6–1.2 mEq/L therapeutic; >1.5 = toxic",mnemonic:"Window = stay INSIDE it. Too low = no effect. Too high = toxic."},
+    {cat:"tx",term:"Therapeutic communication",meaning:"Purposeful, client-centred communication techniques in nursing",example:"Open-ended questions, active listening, reflection",mnemonic:"THINK: Therapeutic, Helpful, Individualized, Non-judgmental, Kind."},
+    {cat:"tx",term:"Active listening",meaning:"Full attention to verbal and non-verbal cues with appropriate responses",example:"Nodding, maintaining eye contact, paraphrasing back",mnemonic:"SOLAR: Sit squarely, Open posture, Lean in, Eye contact, Relax."},
+    {cat:"tx",term:"Motivational interviewing (MI)",meaning:"Client-centred approach to resolve ambivalence about change",example:"Used in substance use, medication adherence",mnemonic:"OARS: Open questions, Affirmation, Reflection, Summary."},
+    {cat:"tx",term:"CBT",meaning:"Identifies and challenges negative thought patterns to change behaviour",example:"Thought records, behavioural activation, exposure therapy",mnemonic:"THINK — FEEL — DO triangle. Change thought → change feeling → change action."},
+    {cat:"tx",term:"DBT",meaning:"Dialectical behaviour therapy — emotional regulation and distress tolerance",example:"Key therapy for BPD. TIPP, DEAR MAN, FAST, GIVE skills.",mnemonic:"DBT = Distress Busting Toolkit. Skills-based and structured."},
+    {cat:"tx",term:"TIPP (DBT skill)",meaning:"Temperature, Intense exercise, Paced breathing, Paired muscle relaxation",example:"Hold ice cube, sprint 1 min, slow breathing to reduce crisis urge",mnemonic:"TIPP the crisis away — fast physiological change in the moment."},
+    {cat:"tx",term:"De-escalation",meaning:"Verbal and non-verbal techniques to reduce agitation and prevent aggression",example:"Calm voice, low stimulation, personal space, validation",mnemonic:"LOWLINE: Low voice, Open posture, Wait, Listen, Invite calm, Non-threatening, Empathize."},
+    {cat:"tx",term:"Recovery model",meaning:"Psychiatric care focused on hope, self-determination, and meaningful life",example:"Client sets their own recovery goals — not cure-focused",mnemonic:"CHIME: Connectedness, Hope, Identity, Meaning, Empowerment."},
+    {cat:"tx",term:"Harm reduction",meaning:"Reduce negative consequences of behaviour without requiring abstinence",example:"Needle exchange, safer use education, naloxone kits",mnemonic:"Reduce HARM first — meet client where they are right now."},
+    {cat:"tx",term:"Trauma-informed care (TIC)",meaning:"Care that recognizes trauma impact and avoids re-traumatization",example:"Ask 'what happened to you?' not 'what's wrong with you?'",mnemonic:"4 Rs: Realize, Recognize, Respond, Resist re-traumatization."},
+    {cat:"tx",term:"Therapeutic relationship",meaning:"Goal-directed, boundaried professional nurse-client relationship",example:"Has orientation, working, and termination phases",mnemonic:"OWT: Orientation (contract), Working (goals), Termination (closure)."},
+    {cat:"tx",term:"Limit setting",meaning:"Clear, consistent communication of acceptable behaviours and consequences",example:"Used for boundary violations and unsafe behaviour",mnemonic:"LIMIT = clearly drawn LINE. Not punitive — protective and consistent."},
+    {cat:"tx",term:"Risk assessment",meaning:"Structured evaluation of suicide, self-harm, and violence risk",example:"Assess ideation, plan, means, intent, protective factors",mnemonic:"SAD PERSONS scale or Columbia Protocol. Always ask directly about SI."},
+    {cat:"tx",term:"BC Mental Health Act",meaning:"BC legislation allowing involuntary detention and treatment",example:"Form 1 = involuntary admission certificate. Must explain rights.",mnemonic:"Know your forms: Form 1 = involuntary. Client rights must be explained immediately."},
+  ]
+};
+
+const GENERAL = {
+  cats:{
+    prefix:{label:"Prefixes",badge:"b-prefix",accent:"accent-prefix"},
+    suffix:{label:"Suffixes",badge:"b-suffix",accent:"accent-suffix"},
+    root:{label:"Roots",badge:"b-root",accent:"accent-root"},
+    vitals:{label:"Vitals & Signs",badge:"b-vitals",accent:"accent-vitals"},
+    anatomy:{label:"Anatomy",badge:"b-anatomy",accent:"accent-anatomy"},
+  },
+  data:[
+    {cat:"prefix",term:"a- / an-",meaning:"Without, absence of",example:"Anemia (without blood), apnea (without breathing)",mnemonic:"Atheist = without god. Anorexia = without appetite."},
+    {cat:"prefix",term:"brady-",meaning:"Slow",example:"Bradycardia (slow heart rate)",mnemonic:"Brady Bunch moved slowly into that huge house."},
+    {cat:"prefix",term:"tachy-",meaning:"Fast, rapid",example:"Tachycardia (fast heart rate)",mnemonic:"TACHY sounds like 'taxi' speeding away."},
+    {cat:"prefix",term:"hyper-",meaning:"Above normal, excess",example:"Hypertension (high blood pressure)",mnemonic:"Hyper kid = too much energy. Above normal."},
+    {cat:"prefix",term:"hypo-",meaning:"Below normal, deficient",example:"Hypoglycemia (low blood sugar)",mnemonic:"Hypo = hibernate low, underground, under normal."},
+    {cat:"prefix",term:"poly-",meaning:"Many, much",example:"Polyuria (much urination), polydipsia (much thirst)",mnemonic:"Polygon = many sides. Polyglot = many languages."},
+    {cat:"prefix",term:"mono-",meaning:"One, single",example:"Mononucleosis, monoplegia (one limb paralyzed)",mnemonic:"Monorail = one rail. Monotone = one tone."},
+    {cat:"prefix",term:"peri-",meaning:"Around, surrounding",example:"Pericardium (around the heart)",mnemonic:"Perimeter = around the edge."},
+    {cat:"prefix",term:"sub-",meaning:"Below, under",example:"Subcutaneous (under the skin)",mnemonic:"Subway = below the road."},
+    {cat:"prefix",term:"supra-",meaning:"Above, over",example:"Supraclavicular (above the collarbone)",mnemonic:"Superman is supra = above everything."},
+    {cat:"prefix",term:"pre-",meaning:"Before",example:"Prenatal (before birth)",mnemonic:"Preview = before the view."},
+    {cat:"prefix",term:"post-",meaning:"After",example:"Postoperative (after surgery)",mnemonic:"Postscript = after the letter."},
+    {cat:"prefix",term:"inter-",meaning:"Between",example:"Intercostal (between the ribs)",mnemonic:"International = between nations."},
+    {cat:"prefix",term:"intra-",meaning:"Within",example:"Intravenous (within the vein)",mnemonic:"Intranet = within the network."},
+    {cat:"prefix",term:"dys-",meaning:"Bad, difficult, painful",example:"Dyspnea (difficult breathing), dysphagia (difficult swallowing)",mnemonic:"Dysfunction = bad function."},
+    {cat:"prefix",term:"eu-",meaning:"Good, normal",example:"Eupnea (normal breathing), euthyroid (normal thyroid)",mnemonic:"Euphoria = good feeling."},
+    {cat:"prefix",term:"neo-",meaning:"New",example:"Neoplasm (new growth = tumour)",mnemonic:"Neonatal = new + natal (birth). Neo = new."},
+    {cat:"prefix",term:"macro-",meaning:"Large",example:"Macroscopic (visible to naked eye)",mnemonic:"Macro lens = large view."},
+    {cat:"prefix",term:"micro-",meaning:"Small",example:"Microscope (views small things)",mnemonic:"Micro = tiny, like a microchip."},
+    {cat:"prefix",term:"bi-",meaning:"Two",example:"Bilateral (both sides)",mnemonic:"Bicycle = two wheels."},
+    {cat:"suffix",term:"-itis",meaning:"Inflammation",example:"Appendicitis, arthritis, otitis",mnemonic:"-ITIS = It Is inflamed. Anything ending in -itis is angry/hot."},
+    {cat:"suffix",term:"-ectomy",meaning:"Surgical removal",example:"Appendectomy, tonsillectomy, cholecystectomy",mnemonic:"ECTOMY = Exit + cut. They cut it out and it exited."},
+    {cat:"suffix",term:"-ostomy",meaning:"Surgical opening (new hole)",example:"Colostomy, tracheostomy, ileostomy",mnemonic:"OSTOMY = Opening made in the body."},
+    {cat:"suffix",term:"-otomy / -tomy",meaning:"Incision, cutting into",example:"Laparotomy (cut into abdomen), craniotomy",mnemonic:"Anatomy = cutting up. Tom cuts."},
+    {cat:"suffix",term:"-plasty",meaning:"Surgical repair or reshape",example:"Rhinoplasty (nose reshape), angioplasty",mnemonic:"Plastic surgery = plasty. Plastic can be shaped."},
+    {cat:"suffix",term:"-scopy",meaning:"Visual examination with scope",example:"Colonoscopy, endoscopy, bronchoscopy",mnemonic:"Scope = look. Telescope, microscope, -scopy."},
+    {cat:"suffix",term:"-graphy",meaning:"Process of recording",example:"Echocardiography, mammography",mnemonic:"Photography = recording with light. -graphy = recording."},
+    {cat:"suffix",term:"-gram",meaning:"The record or image produced",example:"ECG (electrocardiogram), mammogram",mnemonic:"Telegram = the record/message sent."},
+    {cat:"suffix",term:"-logy",meaning:"Study of",example:"Cardiology, neurology, psychiatry",mnemonic:"-logy = knowledge. Biology = study of life."},
+    {cat:"suffix",term:"-algia",meaning:"Pain",example:"Neuralgia (nerve pain), myalgia (muscle pain)",mnemonic:"ALGIA sounds like 'ouch-ia'. Myalgia = MY aching muscles."},
+    {cat:"suffix",term:"-pathy",meaning:"Disease, disorder",example:"Neuropathy, cardiomyopathy",mnemonic:"Sympathy = feeling disorder. Pathy = problem."},
+    {cat:"suffix",term:"-emia",meaning:"Blood condition",example:"Anemia, leukemia, septicemia",mnemonic:"Heme = blood (think hematology). -emia = in the blood."},
+    {cat:"suffix",term:"-uria",meaning:"Urine condition",example:"Hematuria (blood in urine), glycosuria",mnemonic:"Urine starts with URI. -uria = urine stuff."},
+    {cat:"suffix",term:"-pnea",meaning:"Breathing",example:"Apnea, dyspnea, eupnea",mnemonic:"Pneumonia = lung. -pnea = breathing."},
+    {cat:"suffix",term:"-megaly",meaning:"Enlargement",example:"Hepatomegaly (big liver), splenomegaly",mnemonic:"Mega = large. MEGALY = mega + -ly (very mega)."},
+    {cat:"suffix",term:"-stenosis",meaning:"Narrowing",example:"Aortic stenosis, mitral stenosis",mnemonic:"Steno = narrow. Stenographer = narrow job specialization."},
+    {cat:"suffix",term:"-lysis",meaning:"Destruction, breakdown",example:"Hemolysis (red cell breakdown), dialysis",mnemonic:"Analyze = break it down. -lysis = break apart."},
+    {cat:"suffix",term:"-oma",meaning:"Tumour, mass",example:"Lymphoma, melanoma, carcinoma",mnemonic:"-OMA = Oh My, A tumour. Works every time."},
+    {cat:"suffix",term:"-genesis",meaning:"Origin, production",example:"Pathogenesis (disease origin), carcinogenesis",mnemonic:"Genesis = beginning. Book of Genesis = origin story."},
+    {cat:"suffix",term:"-phobia",meaning:"Fear",example:"Claustrophobia, hydrophobia, agoraphobia",mnemonic:"Everyone knows phobia = fear. Fear + suffix."},
+    {cat:"root",term:"cardi(o)",meaning:"Heart",example:"Cardiology, cardiac arrest, pericardium",mnemonic:"Cardio. Your heart works hard doing cardio exercise."},
+    {cat:"root",term:"hepat(o)",meaning:"Liver",example:"Hepatitis, hepatomegaly, hepatocyte",mnemonic:"Hepatitis B — the B stands for Big Liver problems."},
+    {cat:"root",term:"nephr(o)",meaning:"Kidney",example:"Nephrology, nephrectomy, nephritis",mnemonic:"Nephew and kidneys both start with 'neph'."},
+    {cat:"root",term:"neur(o)",meaning:"Nerve",example:"Neurology, neuropathy, neurotransmitter",mnemonic:"Neurotic = nerve-wracked. Nerve = neur."},
+    {cat:"root",term:"oste(o)",meaning:"Bone",example:"Osteoporosis, osteoma, osteoblast",mnemonic:"Ostrich has big bones. Osteo = bone."},
+    {cat:"root",term:"arthr(o)",meaning:"Joint",example:"Arthritis, arthroscopy, arthroplasty",mnemonic:"Arthritis = painful ARTHR joints."},
+    {cat:"root",term:"derm(a/o)",meaning:"Skin",example:"Dermatology, dermatitis, epidermis",mnemonic:"Derma = skin. Dermabrasion = scraping skin."},
+    {cat:"root",term:"gastr(o)",meaning:"Stomach",example:"Gastritis, gastroscopy, gastroparesis",mnemonic:"Gastronomy = stomach + food. Gastr = stomach."},
+    {cat:"root",term:"pulm(o)",meaning:"Lung",example:"Pulmonary embolism, pulmonologist",mnemonic:"Pulse + lungs both keep you alive. Pulmonary."},
+    {cat:"root",term:"hem(a/o)",meaning:"Blood",example:"Hematology, hemoglobin, hemorrhage",mnemonic:"Hemoglobin. Hema = red stuff in veins."},
+    {cat:"root",term:"my(o)",meaning:"Muscle",example:"Myocardium, myalgia, myopathy",mnemonic:"MY-o = MY muscles. Myalgia = my aching muscles."},
+    {cat:"root",term:"rhin(o)",meaning:"Nose",example:"Rhinoplasty, rhinitis, rhinovirus",mnemonic:"Rhinoceros has a big nose horn."},
+    {cat:"root",term:"encephal(o)",meaning:"Brain",example:"Encephalitis, encephalogram, encephalopathy",mnemonic:"En + cephalic = in + head. Brain is inside the head."},
+    {cat:"root",term:"thorac(o)",meaning:"Chest",example:"Thoracic cavity, thoracotomy, thoracentesis",mnemonic:"Thor lives in the chest/thorax obviously."},
+    {cat:"root",term:"cyan(o)",meaning:"Blue",example:"Cyanosis (blue/purple skin from low O2)",mnemonic:"Cyan = blue colour. Cyanosis = turning blue."},
+    {cat:"root",term:"angi(o)",meaning:"Blood vessel",example:"Angioplasty, angiogram, angiogenesis",mnemonic:"Angel veins? Angio = blood vessel."},
+    {cat:"root",term:"cyst(o)",meaning:"Bladder, sac",example:"Cystitis, cystoscopy, cholecystectomy",mnemonic:"Cyst = a sac/bladder of fluid."},
+    {cat:"root",term:"col(o)",meaning:"Colon",example:"Colonoscopy, colitis, colostomy",mnemonic:"Colon the punctuation mark = colon the organ."},
+    {cat:"root",term:"ot(o)",meaning:"Ear",example:"Otitis, otoscope, otolaryngology",mnemonic:"Oto = ear. Think 'Otto heard everything'."},
+    {cat:"root",term:"ophthalm(o)",meaning:"Eye",example:"Ophthalmology, ophthalmoscope",mnemonic:"The one doctors can't spell. Eye = ophthalm."},
+    {cat:"vitals",term:"Blood pressure (BP)",meaning:"Force of blood against arterial walls. Systolic/diastolic.",example:"Normal: 120/80 mmHg. Hypertensive: >140/90",mnemonic:"Systolic = Squeeze (heart contracting). Diastolic = Dilation (heart resting)."},
+    {cat:"vitals",term:"Heart rate (HR)",meaning:"Number of heartbeats per minute",example:"Normal adult: 60–100 bpm. Brady <60, Tachy >100",mnemonic:"Brady = slow (Brady Bunch). Tachy = fast (taxi speeding)."},
+    {cat:"vitals",term:"Respiratory rate (RR)",meaning:"Number of breaths per minute",example:"Normal adult: 12–20 breaths/min",mnemonic:"12–20 for adults. Tachypnea >20. Bradypnea <12."},
+    {cat:"vitals",term:"Temperature",meaning:"Core body temperature",example:"Normal: 36.5–37.5°C. Fever: >38°C. Hypothermia: <35°C",mnemonic:"37°C is the target. Fever = body fighting infection."},
+    {cat:"vitals",term:"O2 saturation (SpO2)",meaning:"Percentage of haemoglobin saturated with oxygen",example:"Normal: 95–100%. Below 90% = hypoxia, urgent",mnemonic:"95–100% is healthy. Below 90 = get oxygen NOW."},
+    {cat:"vitals",term:"Glasgow Coma Scale (GCS)",meaning:"Assesses level of consciousness: Eyes, Verbal, Motor",example:"Full score 15 = normal. Score 8 or below = coma",mnemonic:"EVE: Eyes (4), Verbal (5), Motor (6). Max = 15."},
+    {cat:"vitals",term:"Tachycardia",meaning:"Heart rate above 100 bpm",example:"HR 115 bpm at rest — assess cause",mnemonic:"TACHY = fast. Taxi speeding. Fast heart."},
+    {cat:"vitals",term:"Bradycardia",meaning:"Heart rate below 60 bpm",example:"HR 48 bpm — may be normal in athletes, or cardiac issue",mnemonic:"BRADY = slow. Brady Bunch slow in everything."},
+    {cat:"vitals",term:"Hypertension",meaning:"Sustained BP above 140/90 mmHg",example:"Silent killer — often asymptomatic",mnemonic:"HYPER = above. Blood pressure above normal."},
+    {cat:"vitals",term:"Hypotension",meaning:"Sustained BP below 90/60 mmHg",example:"Lightheadedness, dizziness, syncope risk",mnemonic:"HYPO = below. Blood pressure below normal."},
+    {cat:"vitals",term:"Diaphoresis",meaning:"Excessive sweating, often a clinical sign",example:"Night sweats, cold sweats in MI or infection",mnemonic:"DIA = through + PHORESIS = carrying. Sweating through the skin."},
+    {cat:"vitals",term:"Auscultation",meaning:"Listening to internal sounds with a stethoscope",example:"Lung sounds, bowel sounds, heart murmurs",mnemonic:"AUSCULT = listen. Think acoustics = sound."},
+    {cat:"anatomy",term:"Anterior / posterior",meaning:"Anterior = front. Posterior = back of body.",example:"Anterior chest wall. Posterior fontanelle.",mnemonic:"Anterior = A = Ahead (front). Posterior = P = Behind."},
+    {cat:"anatomy",term:"Superior / inferior",meaning:"Superior = above. Inferior = below.",example:"Superior vena cava carries blood from above the heart",mnemonic:"Superior = up high. Inferior = lower down."},
+    {cat:"anatomy",term:"Medial / lateral",meaning:"Medial = toward midline. Lateral = away from midline.",example:"Medial knee pain. Lateral ankle sprain.",mnemonic:"Medial = Middle. Lateral = to the side."},
+    {cat:"anatomy",term:"Proximal / distal",meaning:"Proximal = closer to origin. Distal = farther from origin.",example:"Proximal humerus fracture. Distal radius fracture.",mnemonic:"Proximal = P = near the body. Distal = D = distant from body."},
+    {cat:"anatomy",term:"Sagittal plane",meaning:"Divides body into left and right",example:"Midsagittal plane cuts body exactly down the middle",mnemonic:"SAGittal = SAGe divides left from right."},
+    {cat:"anatomy",term:"Coronal / frontal plane",meaning:"Divides body into front and back",example:"Coronal MRI cuts front from back",mnemonic:"Coronal = Crown on front of head = divides front/back."},
+    {cat:"anatomy",term:"Transverse / axial plane",meaning:"Divides body into upper and lower",example:"CT scans are typically axial slices",mnemonic:"Transverse = TRANSects across the middle. Up and down."},
+    {cat:"anatomy",term:"Prone / supine",meaning:"Prone = face down. Supine = face up.",example:"Supine for CPR. Prone position for ARDS management.",mnemonic:"Supine = on your SPINE (back). Prone = face down like a prune falling."},
+    {cat:"anatomy",term:"Dorsal / ventral",meaning:"Dorsal = back side. Ventral = front/belly side.",example:"Dorsal hand vein for IV. Ventral surface of forearm.",mnemonic:"Dorsal = DORSal = like a dolphin dorsal fin on the back."},
+    {cat:"anatomy",term:"Homeostasis",meaning:"Body's ability to maintain stable internal environment",example:"Temperature regulation, pH balance, glucose control",mnemonic:"HOMEO = same + STASIS = standing still. Staying the same."},
+  ]
+};
+
+let mode = "psych";
+let currentSet = PSYCH;
+let currentCat = "all";
+let currentIdx = 0;
+let filtered = [];
+let startX = 0;
+
+function setMode(m, btn) {
+  mode = m;
+  currentSet = m === "psych" ? PSYCH : GENERAL;
+  currentCat = "all";
+  document.getElementById("search").value = "";
+  document.querySelectorAll(".modeBtn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderTabs();
+  applyFilter("");
+}
+
+function renderTabs() {
+  const cats = currentSet.cats;
+  const total = currentSet.data.length;
+  let html = `<button class="tab ${currentCat==="all"?"active":""}" onclick="setTab('all',this)">All (${total})</button>`;
+  for (const [id, c] of Object.entries(cats)) {
+    const count = currentSet.data.filter(x => x.cat === id).length;
+    html += `<button class="tab ${currentCat===id?"active":""}" onclick="setTab('${id}',this)">${c.label} (${count})</button>`;
+  }
+  document.getElementById("tabbar").innerHTML = html;
+}
+
+function setTab(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("search").value = "";
+  applyFilter("");
+}
+
+function onSearch(val) { applyFilter(val); }
+
+function applyFilter(q) {
+  let pool = currentCat === "all" ? currentSet.data : currentSet.data.filter(x => x.cat === currentCat);
+  if (q.trim()) {
+    const lq = q.toLowerCase();
+    pool = pool.filter(x => [x.term, x.meaning, x.example, x.mnemonic].join(" ").toLowerCase().includes(lq));
+  }
+  filtered = pool;
+  currentIdx = 0;
+  buildSlider();
+  update();
+}
+
+function buildSlider() {
+  const slider = document.getElementById("slider");
+  const empty = document.getElementById("empty");
+  const navrow = document.getElementById("navrow");
+  const counter = document.getElementById("counter");
+
+  if (filtered.length === 0) {
+    slider.innerHTML = "";
+    empty.style.display = "block";
+    navrow.style.display = "none";
+    counter.style.display = "none";
+    return;
+  }
+  empty.style.display = "none";
+  navrow.style.display = "flex";
+  counter.style.display = "block";
+
+  const cats = currentSet.cats;
+  slider.innerHTML = filtered.map(item => {
+    const c = cats[item.cat];
+    return `<div class="card">
+      <div class="card-inner">
+        <div>
+          <span class="badge ${c.badge}">${c.label}</span>
+          <div class="term">${item.term}</div>
+          <div class="meaning">${item.meaning}</div>
+          <div class="example">${item.example}</div>
+        </div>
+        <div class="mnemonic ${c.accent}"><b>Memory trick</b>${item.mnemonic}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function update() {
+  const n = filtered.length;
+  if (!n) return;
+  document.getElementById("slider").style.transform = `translateX(-${currentIdx * 100}%)`;
+  document.getElementById("counter").textContent = `${currentIdx + 1} / ${n}`;
+  document.getElementById("prog").textContent = `${currentIdx + 1} / ${n}`;
+  document.getElementById("prevBtn").disabled = currentIdx === 0;
+  document.getElementById("nextBtn").disabled = currentIdx === n - 1;
+}
+
+function go(dir) {
+  currentIdx = Math.max(0, Math.min(filtered.length - 1, currentIdx + dir));
+  update();
+}
+
+// Swipe
+const sa = document.getElementById("slidearea");
+sa.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, {passive:true});
+sa.addEventListener("touchend", e => {
+  const diff = startX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 40) go(diff > 0 ? 1 : -1);
+}, {passive:true});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") go(1);
+  if (e.key === "ArrowLeft" || e.key === "ArrowUp") go(-1);
+});
+
+// Init
+renderTabs();
+applyFilter("");
+</script>
+</body>
+</html>
